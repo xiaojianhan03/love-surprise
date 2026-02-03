@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#0b0b12" />
+  <title>Love Surprise — Solo per te</title>
+  <style>
+    :root{
+      --bg1:#0b0b12;
+      --glass:rgba(255,255,255,.08);
+      --glass2:rgba(255,255,255,.04);
+      --text:rgba(255,255,255,.96);
+      --muted:rgba(255,255,255,.72);
+      --accent: rgba(255,98,170,.95);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    body{
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Noto Sans", "Microsoft YaHei", Arial;
+      background: radial-gradient(1200px 800px at 50% 18%, #2a1242 0%, var(--bg1) 55%, #030308 100%);
+      overflow:hidden;
+      color:var(--text);
+      -webkit-tap-highlight-color: transparent;
+      user-select:none;
+    }
+
+    /* soft stars */
+    .stars{
+      position:fixed; inset:0; pointer-events:none;
+      background-image:
+        radial-gradient(1px 1px at 12% 22%, rgba(255,255,255,.45) 50%, transparent 55%),
+        radial-gradient(1px 1px at 78% 32%, rgba(255,255,255,.30) 50%, transparent 55%),
+        radial-gradient(1px 1px at 42% 68%, rgba(255,255,255,.35) 50%, transparent 55%);
+      filter: blur(.2px);
+      opacity:.85;
+      animation: twinkle 6s ease-in-out infinite alternate;
+      z-index:0;
+    }
+    @keyframes twinkle{
+      from{opacity:.55; transform: translateY(0)}
+      to{opacity:.95; transform: translateY(-6px)}
+    }
+
+    /* canvas for hearts */
+    canvas{position:fixed; inset:0; z-index:0;}
+
+    /* container */
+    .wrap{
+      position:fixed; inset:0;
+      display:flex; align-items:center; justify-content:center;
+      padding:20px;
+      z-index:2;
+    }
+
+    /* card */
+    .card{
+      width:min(600px, 94vw);
+      border-radius:20px;
+      background: linear-gradient(180deg, var(--glass), var(--glass2));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: 0 26px 70px rgba(0,0,0,.5);
+      padding:22px;
+      transform: translateZ(0);
+      position:relative;
+      overflow:hidden;
+    }
+    .title{
+      display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+      font-size:16px; margin:0 0 6px 0;
+    }
+    .badge{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      background: rgba(255, 98, 170, .16);
+      border: 1px solid rgba(255, 98, 170, .20);
+      color: var(--text);
+    }
+
+    .name{
+      margin:6px 0 6px 0;
+      font-size:26px;
+      line-height:1.12;
+      font-weight:600;
+      color:var(--text);
+      word-break:break-word;
+    }
+    .msg{
+      margin:12px 0 14px 0;
+      color:var(--muted);
+      line-height:1.6;
+      font-size:15px;
+      min-height:120px;
+    }
+
+    .controls{display:flex; gap:10px; margin-top:12px;}
+    button{
+      appearance:none;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      padding:12px 14px;
+      border-radius:12px;
+      font-size:15px;
+      cursor:pointer;
+      flex:1;
+      min-width:140px;
+      transition: transform .12s ease, background .12s ease;
+    }
+    button:active{transform: scale(.985)}
+    .primary{
+      background: linear-gradient(180deg, rgba(255, 98, 170, .22), rgba(255, 98, 170, .12));
+      border-color: rgba(255, 98, 170, .28);
+    }
+
+    .hint{
+      margin-top:12px;
+      font-size:13px;
+      color: rgba(255,255,255,.64);
+    }
+
+    /* overlay unlock */
+    .overlay{
+      position:fixed; inset:0; z-index:4;
+      display:flex; align-items:center; justify-content:center;
+      background: linear-gradient(180deg, rgba(3,3,6,.65), rgba(3,3,6,.55));
+      transition: opacity .28s ease;
+    }
+    .overlay .box{
+      width:min(520px,90vw);
+      padding:26px;
+      border-radius:18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.06);
+      text-align:center;
+      color:var(--text);
+      box-shadow: 0 18px 40px rgba(0,0,0,.5);
+    }
+    .overlay h2{margin:0 0 8px 0; font-size:20px}
+    .overlay p{margin:0 0 16px 0; color:var(--muted)}
+    .sblocca{
+      padding:12px 18px; border-radius:12px; font-size:16px; cursor:pointer;
+      border: 0; background: linear-gradient(90deg,var(--accent), rgba(255,140,180,.9));
+      color:#fff;
+      box-shadow: 0 8px 30px rgba(255,98,170,.12);
+    }
+
+    /* countdown overlay mini */
+    .countdown{
+      position:fixed; inset:0; z-index:5; display:flex; align-items:center; justify-content:center;
+      pointer-events:none;
+    }
+    .countdown .ring{
+      width:160px; height:160px; border-radius:999px;
+      display:flex; align-items:center; justify-content:center;
+      background: rgba(0,0,0,.35);
+      border: 1px solid rgba(255,255,255,.06);
+      color:var(--text);
+      font-size:34px; font-weight:600;
+      box-shadow: 0 12px 30px rgba(0,0,0,.5);
+      pointer-events:auto;
+    }
+
+    /* toast */
+    .toast{
+      position:fixed; left:50%; bottom:18px; transform:translateX(-50%);
+      z-index:6; background: rgba(0,0,0,.42);
+      padding:10px 14px; border-radius:12px; color:var(--text); font-size:13px;
+      opacity:0; transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show{opacity:1; transform:translateX(-50%) translateY(-6px);}
+
+    @media (prefers-reduced-motion: reduce){
+      .stars{animation:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+  <canvas id="c"></canvas>
+
+  <div class="wrap" aria-hidden="false">
+    <div class="card" id="mainCard">
+      <div class="title">
+        <svg style="width:20px;height:20px;flex:0 0 20px" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 21s-7.2-4.6-9.5-9C.7 8.2 3.1 5.5 6.2 5.5c1.7 0 3.2.9 3.9 2.1.7-1.2 2.2-2.1 3.9-2.1 3.1 0 5.5 2.7 3.7 6.5C19.2 16.4 12 21 12 21Z" fill="rgba(255,98,170,.92)"/>
+        </svg>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div style="font-weight:600">Love Surprise</div>
+          <div class="badge">Solo per te</div>
+        </div>
+      </div>
+
+      <div class="name" id="fullname">Brillit rebeca Limache Solis ❤️</div>
+
+      <div class="msg" id="typedArea">
+        <!-- 文本将由打字机效果逐行显示（意大利语） -->
+      </div>
+
+      <div class="controls">
+        <button class="primary" id="boostBtn">Ancora più amore ❤️</button>
+        <button id="replayBtn">Rifai la sorpresa</button>
+      </div>
+
+      <div class="hint">
+        👉 Tocca lo schermo per spargere cuori. Tocca rapidamente 3 volte per una sorpresa in più.
+      </div>
+    </div>
+  </div>
+
+  <!-- Unlock overlay -->
+  <div class="overlay" id="overlay">
+    <div class="box">
+      <h2>Una sorpresa per te</h2>
+      <p>Apri questo regalo quando sei pronta. Premi <strong>sblocca</strong> per iniziare.</p>
+      <button class="sblocca" id="unlockBtn">Sblocca</button>
+    </div>
+  </div>
+
+  <!-- Countdown -->
+  <div class="countdown" id="countdown" style="display:none; z-index:5;">
+    <div class="ring" id="countnum">10</div>
+  </div>
+
+  <div class="toast" id="toast">Ti amo ❤️</div>
+
+  <script>
+    /* ------------------------
+       CONFIG（不要动名字）
+    ------------------------ */
+    const GIRL_FULL_NAME = "Brillit rebeca Limache Solis";
+    const YOUR_SIGNATURE = "Xiao Jianhan";
+    /* ---------------------- */
+
+    // DOM
+    const overlay = document.getElementById('overlay');
+    const unlockBtn = document.getElementById('unlockBtn');
+    const countdownBox = document.getElementById('countdown');
+    const countNum = document.getElementById('countnum');
+    const typedArea = document.getElementById('typedArea');
+    const boostBtn = document.getElementById('boostBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    const toast = document.getElementById('toast');
+    const fullnameEl = document.getElementById('fullname');
+
+    fullnameEl.textContent = GIRL_FULL_NAME + " ❤️";
+
+    // Text lines (Italian) — A: 温柔安全感  + 强烈誓言（隐藏彩蛋）
+    const lines = [
+      "<strong>Amore mio, questa pagina è solo tua.</strong>",
+      "Ho voluto fissare il tuo nome qui, perché per me sei una scelta chiara, non un momento.",
+      "So quanto per te contano i dettagli, le parole e quel piccolo segnale che dice: <i>“ti penso”</i>.",
+      "Per questo, anche quando sono pieno di cose, voglio essere la tua calma: se non posso rispondere subito, te lo dico, perché <strong>non voglio mai lasciarti nel dubbio</strong>.",
+      "Con me non devi inseguire niente: <strong>ti scelgo</strong>, ti rispetto e costruisco con te.",
+      "E se a volte ti senti fragile, appoggiati a me senza paura... io resto qui, con te, sempre.",
+      `<span style="opacity:.94">— ${YOUR_SIGNATURE}</span>`
+    ];
+
+    // hidden stronger vow text (revealed by triple tap)
+    const hiddenVow = [
+      "<strong>Questo è il mio impegno solenne per te.</strong>",
+      "Non è una promessa presa alla leggera: scelgo te oggi, domani, e ogni giorno dopo.",
+      "Ogni difficoltà la affronterò con te. Ogni gioia la moltiplicherò per te. Non mi arrendo, non mi sottraggo.",
+      "<strong>Sei la mia strada, sei la mia casa.</strong>"
+    ];
+
+    // Toast util
+    function showToast(txt){
+      toast.textContent = txt;
+      toast.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(()=>toast.classList.remove('show'), 1400);
+    }
+
+    // =========================
+    // Unlock -> countdown -> reveal typing + heart rain
+    // =========================
+    unlockBtn.addEventListener('click', ()=>{
+      overlay.style.transition = 'opacity .28s ease';
+      overlay.style.opacity = '0';
+      setTimeout(()=> overlay.style.display = 'none', 300);
+
+      // show countdown
+      startCountdown(10, ()=>{
+        // after countdown, start typing and hearts
+        countdownBox.style.display = 'none';
+        startTyping(lines, 40, ()=> {
+          // finished typing initial lines
+          showToast('Ti amo ❤️');
+          startHearts();
+        });
+      });
+    });
+
+    function startCountdown(sec, cb){
+      countdownBox.style.display = 'flex';
+      let t = sec;
+      countNum.textContent = t;
+      const iv = setInterval(()=>{
+        t--;
+        if(t<=0){
+          clearInterval(iv);
+          cb && cb();
+        }else{
+          countNum.textContent = t;
+        }
+      }, 1000);
+    }
+
+    // =========================
+    // Typewriter that prints lines one by one
+    // =========================
+    function startTyping(linesArr, speed=40, ondone){
+      typedArea.innerHTML = "";
+      let li = 0;
+      function nextLine(){
+        if(li >= linesArr.length){
+          ondone && ondone();
+          return;
+        }
+        const line = linesArr[li++];
+        const container = document.createElement('div');
+        container.style.margin = '6px 0';
+        typedArea.appendChild(container);
+        // type chars
+        let i = 0;
+        function tick(){
+          if(i <= line.length){
+            container.innerHTML = line.slice(0, i) + (i % 2 === 0 ? "|" : "");
+            i++;
+            setTimeout(tick, speed);
+          }else{
+            // remove caret
+            container.innerHTML = line;
+            setTimeout(nextLine, 220);
+          }
+        }
+        tick();
+      }
+      nextLine();
+    }
+
+    // =========================
+    // Hearts: canvas animation (baseline + bursts)
+    // =========================
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    let W=0,H=0,dpr=Math.max(1,Math.min(2, window.devicePixelRatio || 1));
+    function resize(){ W=window.innerWidth; H=window.innerHeight; canvas.width=Math.floor(W*dpr); canvas.height=Math.floor(H*dpr); canvas.style.width=W+'px'; canvas.style.height=H+'px'; ctx.setTransform(dpr,0,0,dpr,0,0); }
+    window.addEventListener('resize', resize, {passive:true});
+    resize();
+
+    function rand(a,b){ return a + Math.random()*(b-a); }
+    function pick(arr){ return arr[(Math.random()*arr.length)|0]; }
+
+    const palette = [
+      'rgba(255,98,170,.96)',
+      'rgba(255,140,200,.92)',
+      'rgba(255,70,120,.94)',
+      'rgba(255,190,220,.88)',
+      'rgba(255,255,255,.85)'
+    ];
+
+    class Heart {
+      constructor(x,y, burst=false){
+        this.x = x ?? rand(0, W);
+        this.y = y ?? (burst ? rand(0,H) : H + rand(10,100));
+        this.size = burst ? rand(10,20) : rand(10,22);
+        this.vx = burst ? rand(-1.6,1.6) : rand(-0.6,0.6);
+        this.vy = burst ? rand(-3.0,-1.2) : rand(-2.6,-1.0);
+        this.rot = rand(-Math.PI, Math.PI);
+        this.vr = rand(-0.04,0.04);
+        this.color = pick(palette);
+        this.life = burst ? rand(60,120) : rand(160,340);
+        this.alpha = 1;
+      }
+      step(){
+        this.x += this.vx;
+        this.y += this.vy;
+        this.rot += this.vr;
+        this.vx += rand(-0.01,0.01);
+        this.vx = Math.max(-1.8, Math.min(1.8, this.vx));
+        this.life -= 1;
+        if(this.life < 60) this.alpha = Math.max(0, this.life/60);
+      }
+      draw(){
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rot);
+        ctx.globalAlpha = Math.max(0, Math.min(1, this.alpha));
+        ctx.fillStyle = this.color;
+        const s = this.size;
+        ctx.beginPath();
+        ctx.moveTo(0, s*0.35);
+        ctx.bezierCurveTo(s*0.9, -s*0.35, s*0.9, s*0.95, 0, s*1.25);
+        ctx.bezierCurveTo(-s*0.9, s*0.95, -s*0.9, -s*0.35, 0, s*0.35);
+        ctx.closePath();
+        // glow
+        ctx.shadowColor = 'rgba(255,98,170,.22)';
+        ctx.shadowBlur = 14;
+        ctx.fill();
+        ctx.restore();
+      }
+      alive(){ return this.life>0 && this.y > -200 && this.x > -200 && this.x < W+200; }
+    }
+
+    const hearts = [];
+    let baselineRate = 6;
+    let extra = 0;
+    function spawnBaseline(){
+      const fps = 60;
+      const count = (baselineRate + extra) / fps;
+      if(Math.random() < count){
+        hearts.push(new Heart());
+      }
+      extra *= 0.987;
+      if(extra < 0.02) extra = 0;
+    }
+
+    function burst(x,y,n=26){
+      for(let i=0;i<n;i++) hearts.push(new Heart(x+rand(-8,8), y+rand(-8,8), true));
+    }
+
+    function loop(){
+      requestAnimationFrame(loop);
+      // slight trail for soft motion
+      ctx.fillStyle = 'rgba(6,6,10,0.14)';
+      ctx.fillRect(0,0,W,H);
+
+      spawnBaseline();
+      for(let i=hearts.length-1;i>=0;i--){
+        const h = hearts[i];
+        h.step();
+        h.draw();
+        if(!h.alive()) hearts.splice(i,1);
+      }
+    }
+
+    let heartsStarted = false;
+    function startHearts(){
+      if(!heartsStarted){
+        heartsStarted = true;
+        // a big initial burst
+        burst(W*0.5, H*0.45, 46);
+        extra = 16;
+        requestAnimationFrame(loop);
+      }else{
+        // small boost
+        extra = Math.min(60, extra + 20);
+        burst(rand(W*0.3,W*0.7), rand(H*0.3,H*0.7), 32);
+      }
+    }
+
+    // click anywhere -> burst
+    window.addEventListener('pointerdown', (e)=>{
+      if(overlay.style.display === 'none' || overlay.style.opacity === '0'){
+        burst(e.clientX, e.clientY, 18);
+      }
+    }, {passive:true});
+
+    // buttons
+    boostBtn.addEventListener('click', ()=>{
+      startHearts();
+      showToast('Ancora più amore ❤️');
+    });
+    replayBtn.addEventListener('click', ()=> {
+      // reload overlay sequence
+      overlay.style.display = 'flex';
+      overlay.style.opacity = '1';
+      countdownBox.style.display = 'none';
+      typedArea.innerHTML = '';
+      hearts.length = 0;
+      heartsStarted = false;
+    });
+
+    // -----------------------
+    // triple-tap detection for hidden vow
+    // -----------------------
+    let tapTimes = [];
+    window.addEventListener('pointerdown', (e)=>{
+      const now = Date.now();
+      tapTimes.push(now);
+      // keep last 5
+      if(tapTimes.length > 6) tapTimes.shift();
+      // check last 3 within 700ms
+      if(tapTimes.length >= 3){
+        const a = tapTimes[tapTimes.length-3];
+        const b = tapTimes[tapTimes.length-1];
+        if(b - a < 700){
+          // trigger hidden vow
+          revealHiddenVow();
+          tapTimes = [];
+        }
+      }
+    }, {passive:true});
+
+    let hiddenShown = false;
+    function revealHiddenVow(){
+      if(hiddenShown) {
+        showToast('Già sbloccato ❤️');
+        return;
+      }
+      hiddenShown = true;
+      // append a small separator then type hiddenVow
+      const sep = document.createElement('div');
+      sep.style.margin = '10px 0';
+      sep.style.opacity = '.6';
+      sep.innerHTML = '<hr style="border:none;height:1px;background:linear-gradient(90deg,transparent,#2b1233,transparent);opacity:.18;border-radius:2px;">';
+      typedArea.appendChild(sep);
+
+      // type hidden vow lines
+      startTyping(hiddenVow, 36, ()=> {
+        showToast('Promessa aggiunta ❤️');
+        // major burst
+        burst(W*0.5, H*0.5, 80);
+      });
+    }
+
+    // small helper to reuse typing for hidden vow
+    function startTyping(arr, speed, cb){
+      // modified to append from current typedArea
+      let idx = 0;
+      function next(){
+        if(idx >= arr.length){
+          cb && cb();
+          return;
+        }
+        const line = arr[idx++];
+        const div = document.createElement('div');
+        div.style.margin = '6px 0';
+        typedArea.appendChild(div);
+        let i = 0;
+        function step(){
+          if(i <= line.length){
+            div.innerHTML = line.slice(0,i) + (i%2? "|": "");
+            i++;
+            setTimeout(step, speed);
+          }else{
+            div.innerHTML = line;
+            setTimeout(next, 220);
+          }
+        }
+        step();
+      }
+      next();
+    }
+
+    // initial: overlay visible. Prevent accidental scroll on mobile
+    document.addEventListener('touchmove', function(e){ if(overlay.style.display !== 'none') e.preventDefault(); }, {passive:false});
+
+    // ensure overlay shows initially
+    overlay.style.display = 'flex';
+    overlay.style.opacity = '1';
+    countdownBox.style.display = 'none';
+
+    // small accessibility: keyboard unlock (for desktop)
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter' && overlay.style.display !== 'none'){
+        unlockBtn.click();
+      }
+    });
+
+    // end of script
+  </script>
+</body>
+</html>
